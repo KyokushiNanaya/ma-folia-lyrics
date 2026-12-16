@@ -14,11 +14,10 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungsten
 use url::Url;
 
 use crate::protocol::{parse_metadata, parse_queue, text};
-use crate::types::{PlayerInfo, QueueSnapshot, Status, TrackMetadata, Update};
+use crate::types::{ARTWORK_EDGE, PlayerInfo, QueueSnapshot, Status, TrackMetadata, Update};
 
 const AUTH_TIMEOUT: Duration = Duration::from_secs(12);
 const MAX_ARTWORK_BYTES: u64 = 8 * 1024 * 1024;
-const ARTWORK_EDGE: u32 = 768;
 const RECONNECT_MAX: Duration = Duration::from_secs(30);
 const LYRICS_RETRIES: u8 = 3;
 const LYRICS_RETRY_DELAY: Duration = Duration::from_secs(20);

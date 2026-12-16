@@ -1,5 +1,8 @@
 // Plain data shared between the Music Assistant worker and the renderer.
 
+/// Image proxy sizes accepted by Music Assistant. The worker asks for the largest thumbnail below full size.
+pub const ARTWORK_EDGE: u32 = 512;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlaybackState {
     Playing,

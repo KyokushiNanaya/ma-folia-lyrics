@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::types::{Lyrics, PlaybackState, QueueItem, QueueSnapshot, TrackMetadata};
+use crate::types::{ARTWORK_EDGE, Lyrics, PlaybackState, QueueItem, QueueSnapshot, TrackMetadata};
 
 pub(crate) fn text(value: &Value, key: &str) -> Option<String> {
     value.get(key).and_then(Value::as_str).map(str::trim).filter(|text| !text.is_empty()).map(str::to_owned)
@@ -24,7 +24,7 @@ fn lyrics(metadata: &Value) -> Lyrics {
 fn image_url(value: &Value, api_base: &str) -> Option<String> {
     let image = value.get("image").filter(|image| image.is_object())?;
     if let Some(proxy_id) = text(image, "proxy_id") {
-        return Some(format!("{api_base}/imageproxy/{proxy_id}?size=768&fmt=png"));
+        return Some(format!("{api_base}/imageproxy/{proxy_id}?size={ARTWORK_EDGE}&fmt=jpg"));
     }
     let path = text(image, "path")?;
     (path.starts_with("https://") || path.starts_with("http://")).then_some(path)
@@ -160,7 +160,7 @@ mod tests {
                 assert_eq!(item.artist, "Singer");
                 assert_eq!(item.album, "Record");
                 assert_eq!(item.queue_item_id, "item-1");
-                assert_eq!(item.image_url.as_deref(), Some("http://ma:8095/imageproxy/art-1?size=768&fmt=png"));
+                assert_eq!(item.image_url.as_deref(), Some("http://ma:8095/imageproxy/art-1?size=512&fmt=jpg"));
                 assert_eq!(item.lyrics.lrc.as_deref(), Some("[00:01.00]Hello"));
                 assert!(item.metadata_loaded);
             }
