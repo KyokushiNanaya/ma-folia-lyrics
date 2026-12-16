@@ -4,24 +4,29 @@
 set -u
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-if [ -n "${MA_FOLIA_HOME:-}" ]; then
-    app_home=$MA_FOLIA_HOME
-elif [ -x "$script_dir/folia" ]; then
-    app_home=$script_dir
-elif [ -x "$script_dir/../folia" ]; then
-    app_home=$(CDPATH= cd -- "$script_dir/.." && pwd)
-elif [ -x "$HOME/.local/share/folia/folia" ]; then
-    app_home=$HOME/.local/share/folia
-else
-    printf '%s\n' "ma-folia-lyrics: cannot find the folia executable; run packaging/install-autostart.sh first" >&2
-    exit 127
-fi
-
 config=${FOLIA_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/folia/config.toml}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/folia
-mkdir -p "$state" || exit 1
 log=$state/autostart.log
+# Redirect before anything can fail so unattended starts leave a useful trace.
+if ! mkdir -p "$state" 2>/dev/null || ! : >>"$log" 2>/dev/null; then
+    log=${TMPDIR:-/tmp}/ma-folia-lyrics-$(id -u).log
+    : >>"$log" || exit 1
+fi
 exec >>"$log" 2>&1
+printf '\n[%s] launcher invoked by %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$(id -un)"
+
+if [ -n "${MA_FOLIA_HOME:-}" ]; then
+    app_home=$MA_FOLIA_HOME
+elif [ -f "$script_dir/folia" ]; then
+    app_home=$script_dir
+elif [ -f "$script_dir/../folia" ]; then
+    app_home=$(CDPATH= cd -- "$script_dir/.." && pwd)
+elif [ -f "$HOME/.local/share/folia/folia" ]; then
+    app_home=$HOME/.local/share/folia
+else
+    printf '%s\n' "error: cannot find the folia executable; run packaging/install-autostart.sh first"
+    exit 127
+fi
 
 runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 if [ -d "$runtime" ]; then
@@ -38,7 +43,7 @@ if command -v flock >/dev/null 2>&1; then
     fi
 fi
 
-printf '\n[%s] starting ma-folia-lyrics\n' "$(date '+%Y-%m-%d %H:%M:%S')"
+printf '[%s] starting ma-folia-lyrics from %s\n' "$(date '+%H:%M:%S')" "$app_home"
 
 # Recover the graphical environment when this is run from a manual SSH command instead of the desktop.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
@@ -75,8 +80,12 @@ fi
 
 app=$app_home/folia
 if [ ! -x "$app" ]; then
-    printf '%s\n' "error: $app is not executable"
-    exit 126
+    printf '%s\n' "$app is not executable; trying to restore its execute permission"
+    chmod u+x "$app" 2>/dev/null || true
+    if [ ! -x "$app" ]; then
+        printf '%s\n' "error: cannot execute $app; reinstall it with packaging/install-autostart.sh"
+        exit 126
+    fi
 fi
 if [ ! -r "$config" ]; then
     printf '%s\n' "error: cannot read $config; edit it and check the token file before starting"
