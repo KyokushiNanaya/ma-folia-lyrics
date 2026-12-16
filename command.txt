@@ -1,0 +1,6 @@
+export DISPLAY=:0
+export XAUTHORITY="$HOME/.Xauthority"
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+
+cd ~/ma-folia-lyrics-linux-arm64
+./folia --config ~/.config/folia/config.toml
