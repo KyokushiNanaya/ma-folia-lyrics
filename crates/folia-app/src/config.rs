@@ -80,7 +80,8 @@ impl Loaded {
         let theme = match config.theme.as_str() {
             "midnight" => Theme::MIDNIGHT,
             "daylight" => Theme::DAYLIGHT,
-            other => return Err(format!("unknown theme {other:?}; choose midnight or daylight")),
+            "transparent" => Theme::TRANSPARENT,
+            other => return Err(format!("unknown theme {other:?}; choose midnight, daylight or transparent")),
         };
         if !(1..=120).contains(&config.max_fps) {
             return Err("max_fps must be between 1 and 120".to_owned());

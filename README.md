@@ -18,8 +18,8 @@ audio output or local web server in the application.
   animation. Enhanced LRC word timestamps are respected when present.
 - Plain lyrics as a stationary, clearly labelled text view. Missing/unsynchronized lyrics never
   advance on a guessed clock, and ma-folia-lyrics does not fetch lyrics from other services.
-- A small configuration file, artwork from Music Assistant, Midnight or Daylight theme, a
-  configurable render-quality/frame cap, and one lyric timing offset.
+- A small configuration file, artwork from Music Assistant, Midnight, Daylight or Transparent
+  theme, a configurable render-quality/frame cap, and one lyric timing offset.
 
 The renderer receives no audio stream. Audio-reactive spectrum, beat/stem analysis and optional
 backgrounds/cinema/wall modes have been removed. Settings that depend on those inputs have no
@@ -51,6 +51,27 @@ The main settings are `server_url`, `player_id`, `style`, `theme`, and `lyrics_o
 Positive offsets delay lyrics, which is useful when speakers are ahead of the HDMI display.
 `max_fps` defaults to a conservative 30; try 60 only after checking thermals and frame pacing on
 the Pi. `render_scale = 1.0` and `antialias = "auto"` are the normal starting point.
+
+`theme` accepts:
+
+- `midnight`: near-black background with near-white ink, for ordinary dark displays.
+- `daylight`: warm off-white background with dark ink and an orange accent, for light displays.
+- `transparent`: pure black (`#000000`) with pure-white primary and accent ink, for transparent
+  or emissive panels where black areas should be optically clear.
+
+### Transparent displays
+
+Selecting `theme = "transparent"` paints the background pure black instead of the near-black
+Midnight shade. On a transparent LCD, black pixels let the background show through while bright
+glyphs and effects light up; HDMI carries no alpha channel, so this is the correct way to make
+clear regions. The application window itself stays opaque and fullscreen. Do not put a desktop
+wallpaper behind a see-through compositor window on the display device, or that wallpaper will
+also be visible through the panel.
+
+The sparse styles preserve the most transparency: `classic`, `still`, `tilt`, `partita` and
+`cadenza`. `claddagh` adds a ring around the words, and `lumiere` uses light-shaft effects.
+`monet` deliberately puts an opaque artwork tile on screen; `nebbia` fills much of the panel
+with fog and scenery. Idle and connection messages remain visible as lit text on the panel.
 
 Style tuning can be supplied under `[tuning.<style>_tuning]`, using the same stored tuning keys
 as before: `classic_tuning`, `partita_tuning`, `tilt_tuning`, `claddagh_tuning`,
@@ -131,9 +152,10 @@ desktop OS for setup/testing, but the Pi is the target appliance.
 
 4. In Raspberry Pi Configuration/desktop settings, disable screen blanking and automatic screen
    lock, and make sure the desktop session stays logged in. Those are compositor power settings;
-   an application cannot reliably override them. Set the Holoryx's native HDMI mode as the
-   default desktop mode. ma-folia-lyrics requests fullscreen on the session's display and lays out for its
-   actual resolution; no resolution is hard-coded. Do not connect the Pi to audio equipment.
+   an application cannot reliably override them. Set the transparent display's native HDMI mode
+   as the default desktop mode. ma-folia-lyrics requests fullscreen on the session's display and
+   lays out for its actual resolution; no resolution is hard-coded. Do not connect the Pi to
+   audio equipment.
 
 For a manual run, invoke `~/.local/share/folia/folia --config ...` from the graphical session so
 it inherits `WAYLAND_DISPLAY`/`DISPLAY` and the user runtime directory. `--help` lists options.
@@ -199,8 +221,8 @@ The `test-ma` suite starts a local mock WebSocket peer and drives the real worke
 authentication, queue polling, on-demand lyrics fetch, pushed metadata and invalid-token
 handling. It requires no Music Assistant instance or display server.
 
-**Still requires target hardware:** a real Music Assistant server and a Pi 4 connected to the
-Holoryx over HDMI for frame-pacing/thermal measurements, long-run stability, actual Vulkan
+**Still requires target hardware:** a real Music Assistant server and a Pi 4 driving the target
+display over HDMI for frame-pacing/thermal measurements, long-run stability, actual Vulkan
 presentation and audible sync calibration. Those cannot be certified by desktop unit tests.
 
 Only `aarch64`/desktop builds of this reduced workspace are intended; the old multi-platform

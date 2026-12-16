@@ -7,8 +7,8 @@ player_id = "replace-with-output-of---list-players"
 # classic, partita, still, tilt, claddagh, cadenza, nebbia, lumiere, monet
 style = "monet"
 
-# midnight or daylight
-theme = "midnight"
+# midnight, daylight or transparent (pure black backdrop; best for transparent panels)
+theme = "transparent"
 
 # Positive values delay the lyrics. Use this to compensate for speaker latency.
 lyrics_offset_ms = 0

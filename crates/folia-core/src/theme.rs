@@ -75,4 +75,30 @@ impl Theme {
         lyrics_icons: Vec::new(),
         description: None,
     };
+
+    /// Pure-black high-contrast preset for emissive or transparent displays where black is optically clear.
+    pub const TRANSPARENT: Theme = Theme {
+        name: Cow::Borrowed("Transparent"),
+        background: Rgb::hex(0x000000),
+        primary: Rgb::hex(0xffffff),
+        accent: Rgb::hex(0xffffff),
+        secondary: Rgb::hex(0xa1a1aa),
+        intensity: AnimationIntensity::Normal,
+        word_colors: Vec::new(),
+        lyrics_icons: Vec::new(),
+        description: None,
+    };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn transparent_theme_uses_pure_black_and_bright_ink() {
+        assert_eq!(Theme::TRANSPARENT.background, Rgb::hex(0x000000));
+        assert_eq!(Theme::TRANSPARENT.primary, Rgb::hex(0xffffff));
+        assert_eq!(Theme::TRANSPARENT.accent, Rgb::hex(0xffffff));
+        assert_ne!(Theme::TRANSPARENT.background, Theme::MIDNIGHT.background);
+    }
 }
