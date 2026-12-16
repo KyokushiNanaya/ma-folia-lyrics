@@ -1,0 +1,15 @@
+[Unit]
+Description=ma-folia-lyrics — Music Assistant lyric display
+Documentation=https://github.com/Techuouo520/Folia-rust
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/folia/folia --config %h/.config/folia/config.toml
+Restart=on-failure
+RestartSec=3
+Environment=FOLIA_LOG=info,wgpu=warn,naga=warn,iced=info,cosmic_text=warn
+
+[Install]
+WantedBy=graphical-session.target

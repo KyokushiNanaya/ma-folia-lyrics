@@ -1,0 +1,49 @@
+# Formatting, linting, unit/integration tests and a native Linux build of the lyric display.
+name: CI
+
+on:
+  push:
+    branches: [main, 'test-*']
+    paths-ignore:
+      - '**.md'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust display build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config cmake libwayland-dev libxkbcommon-dev libfontconfig1-dev libudev-dev
+      - name: Install pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            test -> test/target
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Format Music Assistant integration tests
+        run: cargo fmt --all --check --manifest-path test/Cargo.toml
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Protocol and clock tests
+        run: |
+          cargo test -p folia-ma --lib
+          cargo test -p folia-app --bin folia
+      - name: Music Assistant worker integration tests
+        run: cargo test --manifest-path test/Cargo.toml -p test-ma
+      - name: Build application
+        run: cargo build -p folia-app

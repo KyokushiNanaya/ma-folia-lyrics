@@ -1,0 +1,9 @@
+/target/
+/test/target/
+*.local.toml
+.env
+.env.*
+*.log
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,14 @@
+[package]
+name = "folia-lyrics"
+description = "LRC parsing and timing helpers for ma-folia-lyrics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+folia-core.workspace = true
+icu_segmenter.workspace = true
+
+[lints]
+workspace = true

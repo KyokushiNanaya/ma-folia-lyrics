@@ -1,0 +1,67 @@
+# Manual, native Linux builds for the lyric display. A tag attaches the archives to that release.
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload to (empty keeps archives as workflow artifacts)
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-arm64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { name: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Install display build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config cmake libwayland-dev libxkbcommon-dev libfontconfig1-dev libudev-dev
+      - name: Install pinned toolchain and target
+        run: rustup toolchain install && rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Build
+        run: cargo build --release --locked -p folia-app --target ${{ matrix.target }}
+      - name: Package runtime assets and notices
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ inputs.tag }}"; version="${version:-${GITHUB_SHA::7}}"; stage="folia-lyrics-${version}-${{ matrix.name }}"
+          mkdir -p "$stage/assets/nebbia" "$stage/config" "$stage/packaging"
+          cp "target/${{ matrix.target }}/release/folia" "$stage/"
+          cp assets/nebbia/nebbia-strokes.bin.gz assets/nebbia/nebbiaRaindrop.png assets/nebbia/NOTICE.txt \
+             assets/nebbia/COPYING.txt assets/nebbia/ARPHICPL.TXT assets/nebbia/nebbiaRaindrop.LICENSE.txt "$stage/assets/nebbia/"
+          cp config/folia.example.toml "$stage/config/"
+          cp packaging/folia-lyrics.service "$stage/packaging/"
+          cp LICENSE README.md "$stage/"
+          tar -czf "$stage.tar.gz" "$stage"
+          echo "file=$stage.tar.gz" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ steps.package.outputs.file }}
+      - name: Upload to release
+        if: inputs.tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" "${{ steps.package.outputs.file }}" --clobber

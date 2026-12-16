@@ -1,0 +1,29 @@
+# ma-folia-lyrics follows one Music Assistant player. Keep secrets out of this file.
+# The token comes from FOLIA_MA_TOKEN or from the file named by token_file.
+
+server_url = "ws://127.0.0.1:8095/ws"
+player_id = "replace-with-output-of---list-players"
+
+# classic, partita, still, tilt, claddagh, cadenza, nebbia, lumiere, monet
+style = "monet"
+
+# midnight or daylight
+theme = "midnight"
+
+# Positive values delay the lyrics. Use this to compensate for speaker latency.
+lyrics_offset_ms = 0
+
+# A conservative default for a Pi 4 driving a 1080p screen.
+max_fps = 30
+poll_interval_ms = 1000
+render_scale = 1.0
+antialias = "auto"
+
+# Relative paths are resolved from this file's directory. On Linux the file must be mode 0600.
+# FOLIA_MA_TOKEN, when set, takes precedence.
+# token_file = "ma-token"
+
+# Optional style tuning. The table name is the style's stored tuning key.
+# Audio-reactive settings have no effect because the display receives no audio stream.
+# [tuning.monet_tuning]
+# some_numeric_setting = 1.0
