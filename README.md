@@ -136,7 +136,30 @@ desktop OS for setup/testing, but the Pi is the target appliance.
    `token_file = "ma-token"` or leave it omitted when using `FOLIA_MA_TOKEN`. The Nebbia stroke
    data and drop texture in `assets/nebbia/` are required; the other bundled assets are icons.
 
-3. Install the user service from [packaging/folia-lyrics.service](packaging/folia-lyrics.service):
+3. Register automatic desktop-login startup with the supplied scripts. From an extracted release
+   bundle (this also installs the executable, launcher, config and assets under
+   `~/.local/share/folia`):
+
+   ```bash
+   cd ~/ma-folia-lyrics-linux-arm64
+   chmod +x folia packaging/install-autostart.sh packaging/start-folia.sh
+   ./packaging/install-autostart.sh
+   ```
+
+   For a native source build, first install the executable and assets under
+   `~/.local/share/folia` as in step 2, then run the same installer from the repository checkout.
+   The installer never overwrites an existing `config.toml` or token. If no config exists it copies
+   the example and exits once so you can edit it and save the token, then you run it again.
+
+   The installer creates `~/.config/autostart/ma-folia-lyrics.desktop`. The launcher in
+   `~/.local/share/folia/start-folia.sh` finds the graphical display, prevents duplicate starts,
+   disables X11 blanking/DPMS and reasserts it while the display runs, then launches the app.
+   Start it immediately with `~/.local/share/folia/start-folia.sh`; it logs to
+   `~/.local/state/folia/autostart.log`. On a Wayland desktop, `xset` cannot control blanking, so
+   disable idle blanking in the desktop settings instead.
+
+   For desktop environments that provide an active `graphical-session.target`, the optional
+   [packaging/folia-lyrics.service](packaging/folia-lyrics.service) user service is an alternative:
 
    ```bash
    mkdir -p ~/.config/systemd/user
@@ -145,10 +168,6 @@ desktop OS for setup/testing, but the Pi is the target appliance.
    systemctl --user enable --now folia-lyrics.service
    journalctl --user -u folia-lyrics.service -f
    ```
-
-   It starts after `graphical-session.target`, restarts on failure, and logs to the user journal.
-   If your Pi OS image does not activate that target for autologin, start the same command from
-   the desktop's XDG autostart/labwc autostart instead.
 
 4. In Raspberry Pi Configuration/desktop settings, disable screen blanking and automatic screen
    lock, and make sure the desktop session stays logged in. Those are compositor power settings;
