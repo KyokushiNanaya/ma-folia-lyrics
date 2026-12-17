@@ -18,8 +18,8 @@ use super::camera::{
 use super::figures::{CueInfo, layout_notes, plan_backdrop, plan_figures};
 use super::layout::{Layout, Token, build_layout, build_text_tokens, build_tokens};
 use super::math::Rng;
-use super::paint::{FrameParams, paint};
-use super::palette::{mix, resolve_palette};
+use super::paint::{FrameParams, PaintBuffers, paint};
+use super::palette::resolve_palette;
 use super::program::{Composition, Cue, Program, ProgramOptions, compile, find_cue, find_shot, resolve_cue_time};
 use super::shapes::{
     Collision, DYNAMIC_RESERVE, SHAPE_CAPACITY, Shape, collision_times, join_shapes, plan_collisions, plan_shapes,
@@ -56,6 +56,7 @@ pub struct MetaphorState {
     sets: HashMap<usize, Set>,
     layout_aspect: f64,
     engine: TextEngine,
+    buffers: PaintBuffers,
 }
 
 impl Default for MetaphorState {
@@ -67,6 +68,7 @@ impl Default for MetaphorState {
             sets: HashMap::new(),
             layout_aspect: 1.6,
             engine: TextEngine::new(),
+            buffers: PaintBuffers::default(),
         }
     }
 }
@@ -286,7 +288,7 @@ fn build_set(
     let interlude = cue.line_index < 0;
     let font = lyric_font(scene);
     let layout = if tokens.iter().any(|token| !token.space) {
-        let mut measure = |text: &str| engine.advance(font, text, true);
+        let mut measure = |text: &str| engine.advance(font, text);
         build_layout(&tokens, cue.composition, &mut measure, tint_values.as_deref(), &mut rng)
     } else {
         Layout::empty(Composition::Block, METAPHOR_EMPTY_STAGE)
@@ -307,7 +309,7 @@ fn build_set(
     notes.extend(figures.notes);
     let note_font = note_font();
     let note_glyphs = {
-        let mut measure = |text: &str| engine.advance(note_font, text, false);
+        let mut measure = |text: &str| engine.advance(note_font, text);
         layout_notes(&notes, &mut measure)
     };
     let note_entries: Vec<NoteEntry> = note_glyphs
@@ -435,17 +437,12 @@ impl MetaphorState {
         let pop = if still { 0.0 } else { 1.0 };
         let palette = resolve_palette(scene.theme, tuning.flip);
         let invert = !still && shot.invert;
-        let ink_display = if invert { palette.paper } else { palette.ink };
-        let paper_display = if invert { palette.ink } else { palette.paper };
-        let dot = mix(paper_display, palette.tone, 0.82);
+        let quality = scene.render_quality.normalized();
+        let pixel_ratio = if scene.preview { 1.0 } else { quality.pixel_ratio(1.0) };
+        let see_through = !scene.preview && !scene.backdrop;
         let params = FrameParams {
             palette,
-            paper: paper_display,
-            ink: ink_display,
-            accent: palette.accent,
-            dot,
             pose,
-            aspect,
             still,
             safe_time,
             fluid_time,
@@ -453,16 +450,18 @@ impl MetaphorState {
             melt,
             pop,
             flood: if still { 0.0 } else { fx.flood },
-            flow_warp: if still { tuning.flow * 0.5 } else { tuning.flow },
-            flow_wobble: tuning.flow,
+            flow: tuning.flow,
             halftone: tuning.halftone,
             grain: tuning.grain,
             screen_angle: if still { 30.0_f64.to_radians() } else { shot.screen_angle },
             seed: if still { 0.37 } else { shot.seed },
+            invert,
+            pixel_ratio,
+            see_through,
             lyric_font: lyric_font(scene),
             note_font: note_font(),
         };
-        paint(frame, size, engine, &set.layout, &set.notes, &instances, &params);
+        paint(frame, size, engine, &set.layout, &set.notes, &instances, &params, &mut self.buffers);
     }
 }
 

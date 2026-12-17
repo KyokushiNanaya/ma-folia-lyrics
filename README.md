@@ -46,11 +46,18 @@ print stamps, colour trails and passed-text fade. Text is shaped through the ice
 measurement and drawing agree; canvas text shadows are approximated by a ring of low-alpha copies
 and the original's raster snapshot caches are drawn live. With no audio input the spark shapes
 receive the silent frame's zero levels; the shared bottom subtitle overlay is outside this app.
-`metaphor` is being reworked. The current native code keeps the compiled cue/shot list, em-unit
-compositions, camera, reveal/melt and flood timing, palette/inversion rules, and deterministic
-shape/figure planning, but it does not yet reproduce the original WebGL ink-field and develop
-pipeline (tight/wide glyph fields, additive ink field, threshold, halftone screen, flow deformation,
-grain), so its picture is noticeably different from upstream and it is not marked faithful.
+`metaphor` is a source-level native port of upstream Metaphor: the cue/shot list compiled from
+word onsets, the em-unit compositions, the shot camera with delayed word tracking and reveal/melt
+timing, flood transitions, palette/inversion rules, and the deterministic planning of blobs,
+collisions, orbiting drops, halftone backdrops, the nineteen line-art figures and marginal notes
+follow the original source. Its rendering follows the original two-pass pipeline: glyph cells
+(72 px EM, tight/wide blurred channels, dense-glyph weight rule, italic serif notes) and analytic
+shape fields are accumulated into an additive ink/tone/accent field and tint buffer, then run
+through the develop shader (noisy threshold, halftone dot grid, flow-field warping, paper/ink/
+accent/tone mixing, invert/flood, corner marks and grain/specks). Glyph cells use the shared iced
+font system with bilinear per-cell sampling; browser Canvas2D rasterisation and GPU derivatives are
+matched with native equivalents. With no audio input the audio swell is zero and smart-beat
+collisions remain inactive; the shared subtitle overlay is outside this app.
 The other six additional styles are still native Rust canvas re-creations of their original
 visual identity and lyric timing and are being reworked style by style. Effects that need the
 original's audio analysis, interactive camera controls, settings windows, user image/emoji packs,

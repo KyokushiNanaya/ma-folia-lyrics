@@ -25,7 +25,7 @@ The ten styles added in the backfill:
 - [ ] `pendolo` — approximation, faithful redo pending
 - [ ] `hanabi` — approximation, faithful redo pending
 - [ ] `diorama` — approximation, faithful redo pending
-- [ ] `metaphor` — faithful redo in progress (current port does not match the original ink-field render)
+- [x] `metaphor` — faithful source port complete
 - [ ] `sonnet` — approximation, faithful redo pending
 - [ ] `tempera` — approximation, faithful redo pending
 - [ ] `machi` — approximation, faithful redo pending
@@ -50,7 +50,7 @@ The ten styles added in the backfill:
 | Diorama | `diorama` | `diorama_tuning` | Pending |
 | Hanabi | `hanabi` | `hanabi_tuning` | Pending |
 | Machi | `machi` | `machi_tuning` | Pending |
-| Metaphor | `metaphor` | `metaphor_tuning` | In progress |
+| Metaphor | `metaphor` | `metaphor_tuning` | **Faithful** |
 | Sonnet | `sonnet` | `sonnet_tuning` | Pending |
 | Tempera | `tempera` | `tempera_tuning` | Pending |
 
@@ -349,8 +349,11 @@ sparks follow `backgroundObjectOpacity`.
 | `transitions` | switch | `true`, `false` | `true` |
 
 Metaphor's tuning keys, defaults, ranges and 0.05 slider steps match its original `types.ts` and
-settings panel. The current native port's vector rendering of the WebGL ink field is not faithful
-and is being replaced with the original additive glyph/shape field and develop-shader pipeline.
+settings panel. Rendering follows the original additive glyph/shape ink field and develop-shader
+pipeline; remaining native differences are bilinear per-cell glyph sampling without a shared
+atlas/mipmap, native glyph rasterisation instead of browser Canvas2D, finite-difference `fwidth`
+approximations, and no audio-driven swell or smart-beat collisions with this application's silent
+audio frame.
 
 ### Sonnet — `[tuning.sonnet_tuning]`
 

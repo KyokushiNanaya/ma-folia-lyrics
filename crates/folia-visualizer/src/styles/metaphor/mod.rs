@@ -4,18 +4,22 @@
 //
 // The original compiles the song into a cue/shot list (hard cuts on sung word onsets), lays each
 // cue out in em-sized world coordinates, plans ink-field shapes, collisions, line-art figures and
-// marginal notes, then draws a glyph/shape ink field through a develop shader. This port keeps the
-// same layout, camera, palette, timing and planning logic natively; the shader's per-pixel
-// threshold/halftone/grain pass is rendered with iced canvas geometry and cached vector glyph
-// outlines shaped through the shared iced font system. The original's audio-reactive power/swell
+// marginal notes, then draws an additive glyph/shape ink field through a full-screen develop
+// shader. This port keeps the same layout, camera, palette, timing and planning logic natively,
+// rasterises glyphs through the shared iced font system into cached two-channel cells, accumulates
+// the additive float field on the CPU, runs the ported develop formula and presents the resulting
+// RGBA picture full-screen as an iced canvas image. The original's audio-reactive power/swell
 // uses the silent frame (zero), and its smart-beat effect is inactive without beat data.
 
 mod camera;
+mod develop;
+mod field;
 mod figures;
 mod layout;
 mod math;
 mod paint;
 mod palette;
+mod parallel;
 mod program;
 mod shapes;
 mod state;
