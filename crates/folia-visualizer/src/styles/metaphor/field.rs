@@ -77,10 +77,6 @@ impl InkField {
         self.shake.resize(count, [0.0; 2]);
     }
 
-    fn shake_at(&self, index: usize) -> (f32, f32) {
-        self.shake.get(index).copied().map_or((0.0, 0.0), |value| (value[0], value[1]))
-    }
-
     #[inline]
     fn taps(&self, u: f32, v: f32) -> Option<Taps> {
         if self.width == 0 || self.height == 0 {
@@ -340,11 +336,28 @@ pub fn shape_write(
     }
 }
 
-fn draw_shape(field: &mut InkField, view: &View, params: &FieldParams, instance: &ShapeInstance) {
+struct PreparedShape {
+    shape: u8,
+    x: f32,
+    y: f32,
+    cos: f32,
+    sin: f32,
+    sx: f32,
+    sy: f32,
+    ext_x: f32,
+    ext_y: f32,
+    ink: f32,
+    tone: f32,
+    accent: f32,
+    param: f32,
+    bounds: Bounds,
+}
+
+fn prepare_shape(view: &View, instance: &ShapeInstance, width: usize, height: usize) -> Option<PreparedShape> {
     let sx = instance.sx as f32;
     let sy = instance.sy as f32;
     if !sx.is_finite() || !sy.is_finite() || sx.abs() < 1e-9 || sy.abs() < 1e-9 {
-        return;
+        return None;
     }
     let x = instance.x as f32;
     let y = instance.y as f32;
@@ -359,43 +372,62 @@ fn draw_shape(field: &mut InkField, view: &View, params: &FieldParams, instance:
         (x + ext_x * cos - ext_y * sin, y + ext_x * sin + ext_y * cos),
         (x - ext_x * cos - ext_y * sin, y - ext_x * sin + ext_y * cos),
     ];
-    let Some(bounds) = pixel_bounds(view, corners, field.width, field.height) else {
-        return;
-    };
-    let ink = instance.ink as f32;
-    let tone = instance.tone as f32;
-    let accent = instance.accent as f32;
-    let param = instance.param as f32;
-    for iy in bounds.y0..=bounds.y1 {
-        let fy = iy as f32 + 0.5;
-        for ix in bounds.x0..=bounds.x1 {
-            let fx = ix as f32 + 0.5;
-            let (wx, wy) = view.field_to_world(fx, fy);
-            let dx = wx - x;
-            let dy = wy - y;
-            let v_lx = dx * cos + dy * sin;
-            let v_ly = -dx * sin + dy * cos;
-            if v_lx.abs() > ext_x || v_ly.abs() > ext_y {
-                continue;
-            }
-            let index = iy * field.width + ix;
-            let (shake_x, shake_y) = field.shake_at(index);
-            let lx = v_lx + shake_x * cos + shake_y * sin;
-            let ly = v_ly + shake_y * cos - shake_x * sin;
-            let write = shape_write(instance.shape, lx, ly, sx, sy, param, ink, tone, accent);
-            if write.ink == 0.0 && write.tone == 0.0 && write.accent == 0.0 {
-                continue;
-            }
-            if let Some(texel) = field.pixels.get_mut(index) {
-                texel.ink += write.ink;
-                texel.tone += write.tone;
-                texel.accent += write.accent;
-                if write.accent != 0.0 {
-                    texel.tint[0] += params.accent[0] * write.accent;
-                    texel.tint[1] += params.accent[1] * write.accent;
-                    texel.tint[2] += params.accent[2] * write.accent;
-                }
-            }
+    let bounds = pixel_bounds(view, corners, width, height)?;
+    Some(PreparedShape {
+        shape: instance.shape,
+        x,
+        y,
+        cos,
+        sin,
+        sx,
+        sy,
+        ext_x,
+        ext_y,
+        ink: instance.ink as f32,
+        tone: instance.tone as f32,
+        accent: instance.accent as f32,
+        param: instance.param as f32,
+        bounds,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_shape_row(
+    shape: &PreparedShape,
+    row: &mut [Texel],
+    y: usize,
+    width: usize,
+    view: &View,
+    params: &FieldParams,
+    shake: &[[f32; 2]],
+) {
+    let fy = y as f32 + 0.5;
+    let base = y * width;
+    for (ix, texel) in row.iter_mut().enumerate().take(shape.bounds.x1 + 1).skip(shape.bounds.x0) {
+        let fx = ix as f32 + 0.5;
+        let (wx, wy) = view.field_to_world(fx, fy);
+        let dx = wx - shape.x;
+        let dy = wy - shape.y;
+        let v_lx = dx * shape.cos + dy * shape.sin;
+        let v_ly = -dx * shape.sin + dy * shape.cos;
+        if v_lx.abs() > shape.ext_x || v_ly.abs() > shape.ext_y {
+            continue;
+        }
+        let [shake_x, shake_y] = shake.get(base + ix).copied().unwrap_or([0.0, 0.0]);
+        let lx = v_lx + shake_x * shape.cos + shake_y * shape.sin;
+        let ly = v_ly + shake_y * shape.cos - shake_x * shape.sin;
+        let write =
+            shape_write(shape.shape, lx, ly, shape.sx, shape.sy, shape.param, shape.ink, shape.tone, shape.accent);
+        if write.ink == 0.0 && write.tone == 0.0 && write.accent == 0.0 {
+            continue;
+        }
+        texel.ink += write.ink;
+        texel.tone += write.tone;
+        texel.accent += write.accent;
+        if write.accent != 0.0 {
+            texel.tint[0] += params.accent[0] * write.accent;
+            texel.tint[1] += params.accent[1] * write.accent;
+            texel.tint[2] += params.accent[2] * write.accent;
         }
     }
 }
@@ -457,9 +489,26 @@ fn note_fringe(cell: &GlyphCell, qx: f32, qy: f32, shaken_x: f32, shaken_y: f32,
     fringe
 }
 
-fn draw_glyph(field: &mut InkField, view: &View, params: &FieldParams, glyph: &GlyphEntry) {
+struct PreparedGlyph<'a> {
+    glyph: &'a GlyphEntry,
+    base_x: f32,
+    base_y: f32,
+    cos: f32,
+    sin: f32,
+    half: f32,
+    anim: GlyphAnim,
+    bounds: Bounds,
+}
+
+fn prepare_glyph<'a>(
+    view: &View,
+    params: &FieldParams,
+    glyph: &'a GlyphEntry,
+    width: usize,
+    height: usize,
+) -> Option<PreparedGlyph<'a>> {
     if glyph.size <= 0.0 || !glyph.size.is_finite() {
-        return;
+        return None;
     }
     let rot = glyph.rot;
     let cos = rot.cos();
@@ -471,7 +520,7 @@ fn draw_glyph(field: &mut InkField, view: &View, params: &FieldParams, glyph: &G
     let melt = params.glyph_melt;
     let half = glyph.size * GLYPH_WORLD as f32 * 0.5 * scale_time * (1.0 + melt * 0.25);
     if !half.is_finite() || half <= 1e-8 {
-        return;
+        return None;
     }
     let away = glyph.seed * GLYPH_DEGREES;
     let drift = melt * melt * (0.4 + fract_f32(glyph.seed * 7.31) * 0.9) * glyph.size;
@@ -483,48 +532,61 @@ fn draw_glyph(field: &mut InkField, view: &View, params: &FieldParams, glyph: &G
         (base_x + half * cos - half * sin, base_y + half * sin + half * cos),
         (base_x - half * cos - half * sin, base_y - half * sin + half * cos),
     ];
-    let Some(bounds) = pixel_bounds(view, corners, field.width, field.height) else {
-        return;
-    };
+    let bounds = pixel_bounds(view, corners, width, height)?;
     let anim = GlyphAnim::new(glyph.note, glyph.accent, glyph.t0, params.glyph_time, params.glyph_reveal, melt);
-    for iy in bounds.y0..=bounds.y1 {
-        let fy = iy as f32 + 0.5;
-        for ix in bounds.x0..=bounds.x1 {
-            let fx = ix as f32 + 0.5;
-            let (wx, wy) = view.field_to_world(fx, fy);
-            let dx = wx - base_x;
-            let dy = wy - base_y;
-            let qx = (dx * cos + dy * sin) / half;
-            let qy = (-dx * sin + dy * cos) / half;
-            if qx.abs() > 1.0 || qy.abs() > 1.0 {
-                continue;
-            }
-            let index = iy * field.width + ix;
-            let (shaken_x, shaken_y) = if glyph.note {
-                let (raw_x, raw_y) = field.shake_at(index);
-                let shake_x = raw_x * NOTE_SHAKE;
-                let shake_y = raw_y * NOTE_SHAKE;
-                (qx + (shake_x * cos + shake_y * sin) / half, qy + (-shake_x * sin + shake_y * cos) / half)
-            } else {
-                (qx, qy)
-            };
-            let (tight, wide) = glyph.cell.sample(shaken_x, shaken_y);
-            let fringe =
-                if glyph.note { note_fringe(&glyph.cell, qx, qy, shaken_x, shaken_y, cos, sin, half) } else { 0.0 };
-            let write = anim.write(tight, wide, fringe);
-            if write.ink == 0.0 && write.tone == 0.0 && write.accent == 0.0 {
-                continue;
-            }
-            if let Some(texel) = field.pixels.get_mut(index) {
-                texel.ink += write.ink;
-                texel.tone += write.tone;
-                texel.accent += write.accent;
-                if write.accent != 0.0 {
-                    texel.tint[0] += glyph.tint[0] * write.accent;
-                    texel.tint[1] += glyph.tint[1] * write.accent;
-                    texel.tint[2] += glyph.tint[2] * write.accent;
-                }
-            }
+    Some(PreparedGlyph { glyph, base_x, base_y, cos, sin, half, anim, bounds })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_glyph_row(
+    prepared: &PreparedGlyph<'_>,
+    row: &mut [Texel],
+    y: usize,
+    width: usize,
+    view: &View,
+    shake: &[[f32; 2]],
+) {
+    let glyph = prepared.glyph;
+    let fy = y as f32 + 0.5;
+    let base = y * width;
+    for (ix, texel) in row.iter_mut().enumerate().take(prepared.bounds.x1 + 1).skip(prepared.bounds.x0) {
+        let fx = ix as f32 + 0.5;
+        let (wx, wy) = view.field_to_world(fx, fy);
+        let dx = wx - prepared.base_x;
+        let dy = wy - prepared.base_y;
+        let qx = (dx * prepared.cos + dy * prepared.sin) / prepared.half;
+        let qy = (-dx * prepared.sin + dy * prepared.cos) / prepared.half;
+        if qx.abs() > 1.0 || qy.abs() > 1.0 {
+            continue;
+        }
+        let (shaken_x, shaken_y) = if glyph.note {
+            let [raw_x, raw_y] = shake.get(base + ix).copied().unwrap_or([0.0, 0.0]);
+            let shake_x = raw_x * NOTE_SHAKE;
+            let shake_y = raw_y * NOTE_SHAKE;
+            (
+                qx + (shake_x * prepared.cos + shake_y * prepared.sin) / prepared.half,
+                qy + (-shake_x * prepared.sin + shake_y * prepared.cos) / prepared.half,
+            )
+        } else {
+            (qx, qy)
+        };
+        let (tight, wide) = glyph.cell.sample(shaken_x, shaken_y);
+        let fringe = if glyph.note {
+            note_fringe(&glyph.cell, qx, qy, shaken_x, shaken_y, prepared.cos, prepared.sin, prepared.half)
+        } else {
+            0.0
+        };
+        let write = prepared.anim.write(tight, wide, fringe);
+        if write.ink == 0.0 && write.tone == 0.0 && write.accent == 0.0 {
+            continue;
+        }
+        texel.ink += write.ink;
+        texel.tone += write.tone;
+        texel.accent += write.accent;
+        if write.accent != 0.0 {
+            texel.tint[0] += glyph.tint[0] * write.accent;
+            texel.tint[1] += glyph.tint[1] * write.accent;
+            texel.tint[2] += glyph.tint[2] * write.accent;
         }
     }
 }
@@ -548,12 +610,28 @@ pub fn render_field(field: &mut InkField, params: &FieldParams, glyphs: &[GlyphE
             }
         });
     }
-    for instance in shapes {
-        draw_shape(field, &view, params, instance);
+    let prepared_shapes: Vec<PreparedShape> =
+        shapes.iter().filter_map(|instance| prepare_shape(&view, instance, params.width, params.height)).collect();
+    let prepared_glyphs: Vec<PreparedGlyph<'_>> =
+        glyphs.iter().filter_map(|glyph| prepare_glyph(&view, params, glyph, params.width, params.height)).collect();
+    if prepared_shapes.is_empty() && prepared_glyphs.is_empty() {
+        return;
     }
-    for glyph in glyphs {
-        draw_glyph(field, &view, params, glyph);
-    }
+    let width = params.width;
+    let shake = &field.shake;
+    fill_rows(&mut field.pixels, width, |y, row| {
+        let shake_row = shake.get(y * width..(y + 1) * width).unwrap_or(&[]);
+        for shape in &prepared_shapes {
+            if y >= shape.bounds.y0 && y <= shape.bounds.y1 {
+                draw_shape_row(shape, row, y, width, &view, params, shake_row);
+            }
+        }
+        for glyph in &prepared_glyphs {
+            if y >= glyph.bounds.y0 && y <= glyph.bounds.y1 {
+                draw_glyph_row(glyph, row, y, width, &view, shake_row);
+            }
+        }
+    });
 }
 
 #[cfg(test)]
