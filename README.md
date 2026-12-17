@@ -37,7 +37,16 @@ timings all follow the original source. Its pixel-font asset and OFL notices are
 sequencing, intensity profiles, per-character reveal timing, bubble text metrics, avatar/emoji
 assets, colors, shadows, row spring/tween animations and viewport row selection follow the
 original source. Its built-in avatar and emoji images and notices are in `assets/cappella`.
-The other eight additional styles are still native Rust canvas re-creations of their original
+`fume` is a source-level native port of upstream Fume: the whole lyric is laid out as an article
+(column count and density search for the target page height, body/hero block selection, hero
+spanning, deterministic shuffled placement), a spring-driven camera follows the printed glyph
+with retarget, overview shot and flight bridge, the idle float runs on the wall clock, the
+geometric paper-halo/spark background parallaxes behind it, and blocks print glyph by glyph with
+print stamps, colour trails and passed-text fade. Text is shaped through the iced font system so
+measurement and drawing agree; canvas text shadows are approximated by a ring of low-alpha copies
+and the original's raster snapshot caches are drawn live. With no audio input the spark shapes
+receive the silent frame's zero levels; the shared bottom subtitle overlay is outside this app.
+The other seven additional styles are still native Rust canvas re-creations of their original
 visual identity and lyric timing and are being reworked style by style. Effects that need the
 original's audio analysis, interactive camera controls, settings windows, user image/emoji packs,
 mods or per-song theme data are intentionally absent. In those styles, `auto` scene/time/weather

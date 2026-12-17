@@ -252,6 +252,9 @@ impl Style {
         if self == Style::Nebbia {
             crate::styles::nebbia::normalize(table, &mut values);
         }
+        if self == Style::Fume {
+            crate::styles::fume::normalize(table, &mut values);
+        }
         values
     }
 

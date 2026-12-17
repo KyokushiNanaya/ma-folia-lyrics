@@ -21,7 +21,7 @@ The ten styles added in the backfill:
 
 - [x] `tune` — faithful source port complete
 - [x] `cappella` — faithful source port complete
-- [ ] `fume` — approximation, faithful redo pending
+- [x] `fume` — faithful source port complete
 - [ ] `pendolo` — approximation, faithful redo pending
 - [ ] `hanabi` — approximation, faithful redo pending
 - [ ] `diorama` — approximation, faithful redo pending
@@ -44,7 +44,7 @@ The ten styles added in the backfill:
 | Lumiere | `lumiere` | `lumiere_tuning` | Baseline |
 | Monet | `monet` | `monet_tuning` | Baseline |
 | Cappella | `cappella` | `cappella_tuning` | **Faithful** |
-| Fume | `fume` | `fume_tuning` | Pending |
+| Fume | `fume` | `fume_tuning` | **Faithful** |
 | Pendolo | `pendolo` | `pendolo_tuning` | Pending |
 | Tune | `tune` | `tune_tuning` | **Faithful** |
 | Diorama | `diorama` | `diorama_tuning` | Pending |
@@ -234,12 +234,17 @@ Editor-only action buttons (not config values): `uploadPortrait`, `clearPortrait
 | --- | --- | --- | --- |
 | `hidePrintSymbols` | switch | `true`, `false` | `false` |
 | `disableGeometricBackground` | switch | `true`, `false` | `true` |
-| `backgroundObjectOpacity` | slider | 0–1 (step 0.01) | `0.5` |
-| `textHoldRatio` | slider | 0.4–2 (step 0.05) | `1` |
+| `backgroundObjectOpacity` | slider | 0–1 (step 0.05) | `0.5` |
+| `textHoldRatio` | slider | 0–1 (step 0.05) | `1` |
 | `cameraTrackingMode` | select | `smooth`, `stepped` | `smooth` |
-| `cameraSpeed` | slider | 0.2–2 (step 0.05) | `1` |
-| `glowIntensity` | slider | 0–2 (step 0.05) | `1` |
-| `heroScale` | slider | 0.7–1.8 (step 0.05) | `1` |
+| `cameraSpeed` | slider | 0.55–1.85 (step 0.05) | `1` |
+| `glowIntensity` | slider | 0–1.8 (step 0.05) | `1` |
+| `heroScale` | slider | 0.82–1.32 (step 0.02) | `1` |
+
+Legacy `textHoldStyle = "dimmed"` (with no `textHoldRatio`) is read as `textHoldRatio = 0.5`;
+an explicit `textHoldRatio` wins. `disableGeometricBackground` gates the original app's shared
+geometric background layer, which this application does not draw; Fume's own rings, crosses and
+sparks follow `backgroundObjectOpacity`.
 
 ### Pendolo — `[tuning.pendolo_tuning]`
 
