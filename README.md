@@ -11,8 +11,11 @@ audio output or local web server in the application.
 
 ## What is included
 
-- Nine lyric styles: `classic` (流光), `partita` (云阶), `still` (静止), `tilt` (倾诉),
-  `claddagh` (回环), `cadenza` (心象), `nebbia` (雾笺), `lumiere` (绘光), and `monet` (莫奈).
+- Nineteen lyric styles. The original nine are `classic` (流光), `partita` (云阶), `still` (静止),
+  `tilt` (倾诉), `claddagh` (回环), `cadenza` (心象), `nebbia` (雾笺), `lumiere` (绘光), and
+  `monet` (莫奈). The additional ten are `tune` (调谐), `sonnet` (商籁), `tempera` (凝彩),
+  `hanabi` (花火), `machi` (町景), `metaphor` (隐喻), `fume` (浮名), `pendolo` (时计),
+  `cappella` (群唱), and `diorama` (镜台).
 - Synchronized lyrics supplied by Music Assistant, preferring its `lrc_lyrics` metadata.
   Ordinary LRC gives line-level timing; ma-folia-lyrics estimates word progress within a line for its
   animation. Enhanced LRC word timestamps are respected when present.
@@ -25,6 +28,19 @@ The renderer receives no audio stream. Audio-reactive spectrum, beat/stem analys
 backgrounds/cinema/wall modes have been removed. Settings that depend on those inputs have no
 effect. The remaining styles animate from media time, lyric text and optional artwork. The
 Pi does not need a speaker, sound card or codec installed.
+
+`tune` is a source-level native port of the upstream Tune runtime: its 30 fps ASCII scene grid and
+noise/terrain algorithms, 48 × 48 character sheets and eight personas, mood and pet state machines,
+little doings, keyword matching, pixel-font lyric wrapping, lane planner and animation
+timings all follow the original source. Its pixel-font asset and OFL notices are in `assets/tune`.
+The other nine additional styles are still native Rust canvas re-creations of their original visual
+identity and lyric timing and are being reworked style by style. Effects that need the original's
+audio analysis, interactive camera controls, settings windows, user image/emoji packs, mods or
+per-song theme data are intentionally absent. In those styles, `auto` scene/time/weather choices
+resolve from the song seed rather than the wall clock, so pausing and seeking always reproduce the
+same picture.
+
+Per-style redo marks and tuning tables are listed in [`STYLE_TUNING.md`](STYLE_TUNING.md).
 
 ## Requirements
 
@@ -74,10 +90,12 @@ The sparse styles preserve the most transparency: `classic`, `still`, `tilt`, `p
 with fog and scenery. Idle and connection messages remain visible as lit text on the panel.
 
 Style tuning can be supplied under `[tuning.<style>_tuning]`, using the same stored tuning keys
-as before: `classic_tuning`, `partita_tuning`, `tilt_tuning`, `claddagh_tuning`,
-`cadenza_tuning`, `nebbia_tuning`, `lumiere_tuning`, and `monet_tuning`. Missing values use the
-style defaults. There is no style editor in the display application. Audio-dependent tuning
-values do not produce audio-reactive effects.
+as before: every style id in the list above followed by `_tuning` (for example
+`classic_tuning`, `monet_tuning`, `hanabi_tuning`, `machi_tuning`). Missing values use
+the style defaults. There is no style editor in the display application. Audio-dependent tuning
+values do not produce audio-reactive effects. Nested settings, uploaded-image pools and interactive
+camera views from the original app are read as defaults or ignored; the flat, in-scope keys are
+accepted under the upstream names.
 
 ### Token
 
@@ -138,7 +156,8 @@ desktop OS for setup/testing, but the Pi is the target appliance.
 
 3. Register automatic desktop-login startup with the supplied scripts. From an extracted release
    bundle (this also installs the executable, launcher, config and assets under
-   `~/.local/share/folia`):
+   `~/.local/share/folia`). The Tune style's pixel font and its OFL notices live in
+   `assets/tune/`; without them Tune falls back to drawing its lyrics with the system font.
 
    ```bash
    cd ~/ma-folia-lyrics-linux-arm64
@@ -201,7 +220,8 @@ The last known animation freezes while disconnected rather than continuing to dr
   polling jitter. Then adjust `lyrics_offset_ms`. The display can only follow Music Assistant's
   reported position; a speaker's own DSP/buffering latency is unknowable from the Pi.
 - **Performance**: lower `max_fps` to 24 or 30, use `render_scale = 1.0`, and keep
-  `antialias = "auto"`. Nebbia, Lumiere, and Monet use more shader work than Classic/Still.
+  `antialias = "auto"`. Nebbia, Lumiere, Monet, Hanabi, Sonnet, Tempera, Metaphor, Machi, and
+  Diorama do more drawing work than Classic/Still; Tune renders on a small pixel grid.
   Frame drops lose smoothness but frame scheduling is deadline-based, so they do not change the
   media clock. Paused/idle/static states do not schedule a continuous redraw loop.
 
@@ -219,7 +239,7 @@ Playing reports are extended from a local monotonic anchor, never by counting fr
 report with a small residual is slewed; a confirmed seek, track change or restart snaps. Pausing
 or uncertainty freezes it. The cloneable snapshots and pure clock are tested without a GPU.
 
-The remaining renderer crates are `folia-visualizer` (the nine lyric styles and their shaders),
+The remaining renderer crates are `folia-visualizer` (the nineteen lyric styles and their shaders),
 `folia-render` (the wgpu/iced glyph, blur and capture support those styles use), `folia-lyrics`
 (LRC parsing and grapheme/sentence/layout timing helpers), and `folia-core` (shared plain data).
 The patched `cryoglyph` text renderer is unchanged. Retired player, library, provider, account,
@@ -230,9 +250,7 @@ AI, audio-analysis, settings UI, backgrounds and cinema code has been removed.
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test -p folia-ma --lib
-cargo test -p folia-app --bin folia
-cargo test --manifest-path test/Cargo.toml -p test-ma
+cargo test --workspace
 cargo build -p folia-app
 ```
 
@@ -252,10 +270,11 @@ player and its live-service tests are gone.
 **ma-folia-lyrics is a lyric-only derivative, not a replacement credit for the people whose work it
 uses.**
 
-- The nine lyric styles, their animation algorithms, shaders, visual design and tuning values come
-  from [Folia](https://github.com/chthollyphile/folia-major) by **chthollyphile** and its
-  contributors. Their copyright and AGPL-3.0-only notices remain in the source and are not renamed
-  away by this project's name.
+- The lyric styles, their animation algorithms, shaders, visual design and tuning values come from
+  [Folia](https://github.com/chthollyphile/folia-major) by **chthollyphile** and its contributors.
+  Their copyright and AGPL-3.0-only notices remain in the source and are not renamed away by this
+  project's name. The ten added styles are native ports of the upstream modes at commit
+  `72aba91dc2cb727eead2769a7adc7b8bb4021517`.
 - The Rust renderer foundation is adapted from
   [Folia-rust](https://github.com/Techuouo520/Folia-rust) by **Techuouo520** and its contributors.
   This project removes the player and unrelated features and adds the read-only Music Assistant
@@ -265,6 +284,9 @@ uses.**
 - Nebbia's stroke medians come from **AnimCJK**, under the Arphic Public License. Its raindrop
   texture comes from **SardineFish's raindrop-fx**, under the MIT License. The applicable notices
   remain in `assets/nebbia`.
+- Tune's `assets/tune/fusion-pixel-10px.fpx` is a converted subset of **Fusion Pixel Font** release
+  2026.11.10 (which merges Ark Pixel, Galmuri and BoutiqueBitmap9x9), distributed under the SIL
+  Open Font License 1.1. Its OFL notices remain in `assets/tune/`.
 - ma-folia-lyrics also builds on iced, wgpu, cosmic-text, and the other Rust dependencies recorded
   in `Cargo.lock`; their own licenses continue to apply.
 

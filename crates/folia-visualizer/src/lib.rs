@@ -1,9 +1,12 @@
+#![allow(clippy::too_many_arguments, clippy::manual_is_multiple_of, clippy::chunks_exact_to_as_chunks)]
+
 // Lyric animation styles drawn on an iced canvas. A frame is playback time plus the current audio frame.
 
 mod anim;
 pub(crate) mod clock;
 mod common;
 mod registry;
+mod seed;
 pub mod styles;
 mod theme_icons;
 mod tuning;
@@ -144,6 +147,18 @@ pub struct SceneState {
     monet_ink: RefCell<canvas::Cache>,
     monet_draws: Cell<u32>,
     still: styles::still::StillCache,
+    cappella: RefCell<LayoutCache<styles::cappella::BubbleLayout>>,
+    fume: RefCell<LayoutCache<styles::fume::FumeLayout>>,
+    tune: RefCell<styles::tune::TuneCache>,
+    hanabi: RefCell<LayoutCache<styles::hanabi::HanabiLayout>>,
+    hanabi_program: RefCell<styles::program::CachedProgram>,
+    sonnet: RefCell<LayoutCache<styles::sonnet::EditorialLayout>>,
+    sonnet_program: RefCell<styles::program::CachedProgram>,
+    tempera: RefCell<LayoutCache<styles::tempera::TemperaLayout>>,
+    tempera_program: RefCell<styles::program::CachedProgram>,
+    metaphor: RefCell<LayoutCache<styles::metaphor::MorphLayout>>,
+    metaphor_program: RefCell<styles::program::CachedProgram>,
+    diorama: RefCell<LayoutCache<styles::diorama::PlaneLayout>>,
 }
 
 /// The canvas of a canvas style. It hands the geometry iced draws to the glass blur source when `capture` is set.
@@ -286,6 +301,32 @@ impl Scene<'_> {
             Style::Classic => styles::classic::draw(self, &mut state.classic.borrow_mut(), frame, size),
             Style::Nebbia => styles::nebbia::draw(self, frame, size),
             Style::Monet => styles::monet::draw(self, &mut state.monet.borrow_mut(), frame, size, place),
+            Style::Cappella => styles::cappella::draw(self, &mut state.cappella.borrow_mut(), frame, size),
+            Style::Fume => styles::fume::draw(self, &mut state.fume.borrow_mut(), frame, size),
+            Style::Pendolo => styles::pendolo::draw(self, frame, size),
+            Style::Tune => styles::tune::draw(self, &mut state.tune.borrow_mut(), frame, size),
+            Style::Diorama => styles::diorama::draw(self, &mut state.diorama.borrow_mut(), frame, size),
+            Style::Hanabi => {
+                let mut program = state.hanabi_program.borrow_mut();
+                let mut layouts = state.hanabi.borrow_mut();
+                styles::hanabi::draw(self, &mut program, &mut layouts, frame, size);
+            }
+            Style::Sonnet => {
+                let mut program = state.sonnet_program.borrow_mut();
+                let mut layouts = state.sonnet.borrow_mut();
+                styles::sonnet::draw(self, &mut program, &mut layouts, frame, size);
+            }
+            Style::Tempera => {
+                let mut program = state.tempera_program.borrow_mut();
+                let mut layouts = state.tempera.borrow_mut();
+                styles::tempera::draw(self, &mut program, &mut layouts, frame, size);
+            }
+            Style::Metaphor => {
+                let mut program = state.metaphor_program.borrow_mut();
+                let mut layouts = state.metaphor.borrow_mut();
+                styles::metaphor::draw(self, &mut program, &mut layouts, frame, size);
+            }
+            Style::Machi => styles::machi::draw(self, frame, size),
         }
     }
 }

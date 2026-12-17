@@ -11,15 +11,11 @@ Rust 1.99.1 is pinned in `rust-toolchain.toml`. Run from the repository root:
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test -p folia-ma --lib
-cargo test -p folia-app --bin folia
-cargo test --manifest-path test/Cargo.toml -p test-ma
+cargo test --workspace
 cargo build -p folia-app
 ```
 
-The separate `test` workspace contains focused integration tests and is intentionally not a
-member of the main workspace. Keep fixture responses sanitized; never commit real tokens,
-cookies, server IDs or private URLs.
+Keep fixture responses sanitized; never commit real tokens, cookies, server IDs or private URLs.
 
 ## Boundaries
 
@@ -28,8 +24,10 @@ cookies, server IDs or private URLs.
 - `folia-app`: configuration, lyric adaptation, playback clock, rendering lifecycle and status.
   Network, HTTP and image decoding stay off the UI thread. `PlaybackClock` stays pure and
   deterministic so it can be tested with explicit time.
-- `folia-visualizer`: the nine lyric styles and their own drawing layers. Do not add ambient
-  wallpapers or audio-reactive dependencies; the display receives no audio.
+- `folia-visualizer`: the nineteen lyric styles and their own drawing layers. Do not add ambient
+  wallpapers or audio-reactive dependencies; the display receives no audio. The ten styles added
+  after the original nine are deterministic native canvas ports of their upstream looks; audio,
+  upload, mod and interactive-camera features from upstream stay out.
 - `folia-render`, `folia-lyrics`, `folia-core`: shared low-level rendering, LRC/timing helpers,
   and plain data. Keep them free of Music Assistant networking or UI state.
 

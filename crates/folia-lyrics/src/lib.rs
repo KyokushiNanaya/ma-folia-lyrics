@@ -18,6 +18,7 @@ pub use paragraphs::{
     draft_paragraphs, gap_threshold, metadata_changed, split_oversized, structure_lines,
 };
 pub use sentences::{is_js_space, split_sentences};
+pub use words::spread;
 
 use folia_core::Lyrics;
 

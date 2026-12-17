@@ -18,6 +18,7 @@ folia-render = { path = "crates/folia-render" }
 folia-visualizer = { path = "crates/folia-visualizer" }
 anyhow = "1.0.104"
 bytemuck = { version = "1.25.2", features = ["derive"] }
+cosmic-text = "0.15.0"
 flate2 = "=1.1.10"
 futures-util = { version = "0.3.34", features = ["sink"] }
 iced = { version = "0.14.0", default-features = false, features = ["advanced", "canvas", "crisp", "image-without-codecs", "svg", "thread-pool", "tokio", "web-colors", "wgpu", "wayland", "x11"] }
@@ -38,6 +39,8 @@ toml = "1.1.8"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 unicode-script = "0.5.8"
+unicode-properties = "0.1.4"
+unicode-normalization = "0.1.24"
 unicode-vo = "0.1.0"
 url = "2.5.8"
 wgpu = "27.0.1"

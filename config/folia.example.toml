@@ -4,7 +4,8 @@
 server_url = "ws://127.0.0.1:8095/ws"
 player_id = "replace-with-output-of---list-players"
 
-# classic, partita, still, tilt, claddagh, cadenza, nebbia, lumiere, monet
+# classic, partita, still, tilt, claddagh, cadenza, nebbia, lumiere, monet,
+# tune, sonnet, tempera, hanabi, machi, metaphor, fume, pendolo, cappella, diorama
 style = "monet"
 
 # midnight, daylight or transparent (pure black backdrop; best for transparent panels)
@@ -23,7 +24,8 @@ antialias = "auto"
 # FOLIA_MA_TOKEN, when set, takes precedence.
 # token_file = "ma-token"
 
-# Optional style tuning. The table name is the style's stored tuning key.
+# Optional style tuning. The table name is the style's stored tuning key, <style>_tuning.
 # Audio-reactive settings have no effect because the display receives no audio stream.
+# Audio, upload, interactive-camera and nested settings from the original app are inert here.
 # [tuning.monet_tuning]
 # some_numeric_setting = 1.0

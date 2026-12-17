@@ -75,8 +75,10 @@ impl Loaded {
         if !config.server_url.trim_end_matches('/').ends_with("/ws") {
             return Err("server_url must point to the Music Assistant WebSocket endpoint (ending in /ws)".to_owned());
         }
-        let style = Style::from_id(&config.style)
-            .ok_or_else(|| format!("unknown style {:?}; choose one of classic, partita, still, tilt, claddagh, cadenza, nebbia, lumiere, monet", config.style))?;
+        let style = Style::from_id(&config.style).ok_or_else(|| {
+            let allowed = Style::ALL.iter().map(|style| style.id()).collect::<Vec<_>>().join(", ");
+            format!("unknown style {:?}; choose one of {allowed}", config.style)
+        })?;
         let theme = match config.theme.as_str() {
             "midnight" => Theme::MIDNIGHT,
             "daylight" => Theme::DAYLIGHT,
