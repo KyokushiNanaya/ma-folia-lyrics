@@ -25,7 +25,7 @@ The ten styles added in the backfill:
 - [ ] `pendolo` — approximation, faithful redo pending
 - [ ] `hanabi` — approximation, faithful redo pending
 - [ ] `diorama` — approximation, faithful redo pending
-- [x] `metaphor` — faithful source port complete
+- [ ] `metaphor` — faithful redo in progress (current port does not match the original ink-field render)
 - [ ] `sonnet` — approximation, faithful redo pending
 - [ ] `tempera` — approximation, faithful redo pending
 - [ ] `machi` — approximation, faithful redo pending
@@ -50,7 +50,7 @@ The ten styles added in the backfill:
 | Diorama | `diorama` | `diorama_tuning` | Pending |
 | Hanabi | `hanabi` | `hanabi_tuning` | Pending |
 | Machi | `machi` | `machi_tuning` | Pending |
-| Metaphor | `metaphor` | `metaphor_tuning` | **Faithful** |
+| Metaphor | `metaphor` | `metaphor_tuning` | In progress |
 | Sonnet | `sonnet` | `sonnet_tuning` | Pending |
 | Tempera | `tempera` | `tempera_tuning` | Pending |
 
@@ -349,12 +349,8 @@ sparks follow `backgroundObjectOpacity`.
 | `transitions` | switch | `true`, `false` | `true` |
 
 Metaphor's tuning keys, defaults, ranges and 0.05 slider steps match its original `types.ts` and
-settings panel. The original's resolution/antialias override is handled by this application's
-shared render-quality setting. The WebGL ink-field threshold, halftone screen, flow-field
-deformation and film grain are approximated natively with iced canvas geometry; layout, camera,
-timing, palette and deterministically planned shapes/figures follow the original source. The
-smart-beat collision effect is inactive without beat data, and the original audio swell is zero
-with this application's silent audio frame.
+settings panel. The current native port's vector rendering of the WebGL ink field is not faithful
+and is being replaced with the original additive glyph/shape field and develop-shader pipeline.
 
 ### Sonnet — `[tuning.sonnet_tuning]`
 

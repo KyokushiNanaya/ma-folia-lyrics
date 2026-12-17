@@ -46,16 +46,11 @@ print stamps, colour trails and passed-text fade. Text is shaped through the ice
 measurement and drawing agree; canvas text shadows are approximated by a ring of low-alpha copies
 and the original's raster snapshot caches are drawn live. With no audio input the spark shapes
 receive the silent frame's zero levels; the shared bottom subtitle overlay is outside this app.
-`metaphor` is a source-level native port of upstream Metaphor: the cue/shot list compiled from
-word onsets, the em-unit compositions (block, stair, hero, column, scatter, justify), the shot
-camera with delayed word-tracking hard cuts, static-mode wide pose, reveal/melt timing, flood
-transitions, palette/inversion rules, and the deterministic planning of blobs, collisions,
-orbiting drops, halftone backdrops, the nineteen line-art figures and marginal notes follow the
-original source. Glyphs are shaped through the iced font system and drawn as cached vector outlines
-under the canvas camera transform; the WebGL ink-field threshold, halftone screen, flow-field
-deformation and film grain are rendered natively with vector geometry and screen-space overlays.
-With no audio input the original's audio swell is zero, and its smart-beat collision effect is
-inactive without beat data; the shared subtitle overlay is outside this app.
+`metaphor` is being reworked. The current native code keeps the compiled cue/shot list, em-unit
+compositions, camera, reveal/melt and flood timing, palette/inversion rules, and deterministic
+shape/figure planning, but it does not yet reproduce the original WebGL ink-field and develop
+pipeline (tight/wide glyph fields, additive ink field, threshold, halftone screen, flow deformation,
+grain), so its picture is noticeably different from upstream and it is not marked faithful.
 The other six additional styles are still native Rust canvas re-creations of their original
 visual identity and lyric timing and are being reworked style by style. Effects that need the
 original's audio analysis, interactive camera controls, settings windows, user image/emoji packs,
