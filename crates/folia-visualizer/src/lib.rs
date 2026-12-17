@@ -156,8 +156,7 @@ pub struct SceneState {
     sonnet_program: RefCell<styles::program::CachedProgram>,
     tempera: RefCell<LayoutCache<styles::tempera::TemperaLayout>>,
     tempera_program: RefCell<styles::program::CachedProgram>,
-    metaphor: RefCell<LayoutCache<styles::metaphor::MorphLayout>>,
-    metaphor_program: RefCell<styles::program::CachedProgram>,
+    metaphor: RefCell<styles::metaphor::MetaphorState>,
     diorama: RefCell<LayoutCache<styles::diorama::PlaneLayout>>,
 }
 
@@ -322,9 +321,7 @@ impl Scene<'_> {
                 styles::tempera::draw(self, &mut program, &mut layouts, frame, size);
             }
             Style::Metaphor => {
-                let mut program = state.metaphor_program.borrow_mut();
-                let mut layouts = state.metaphor.borrow_mut();
-                styles::metaphor::draw(self, &mut program, &mut layouts, frame, size);
+                styles::metaphor::draw(self, &mut state.metaphor.borrow_mut(), frame, size);
             }
             Style::Machi => styles::machi::draw(self, frame, size),
         }
