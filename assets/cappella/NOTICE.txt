@@ -1,0 +1,12 @@
+Cappella built-in avatar and emoji images
+=========================================
+
+Source: chthollyphile/folia-major, src/components/visualizer/cappella/avatar
+and src/components/visualizer/cappella/emo, commit
+72aba91dc2cb727eead2769a7adc7b8bb4021517.
+
+The avatars and emoji pictures are AI-generated depictions of Folia-chan. As
+noted in the upstream folders' README.md files, those images are not covered
+by the repository's AGPL-3.0 license and may be freely used, modified and
+distributed. The README.md files in each folder are copied verbatim from the
+upstream source.

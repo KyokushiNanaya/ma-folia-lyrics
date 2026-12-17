@@ -33,14 +33,19 @@ Pi does not need a speaker, sound card or codec installed.
 noise/terrain algorithms, 48 × 48 character sheets and eight personas, mood and pet state machines,
 little doings, keyword matching, pixel-font lyric wrapping, lane planner and animation
 timings all follow the original source. Its pixel-font asset and OFL notices are in `assets/tune`.
-The other nine additional styles are still native Rust canvas re-creations of their original visual
-identity and lyric timing and are being reworked style by style. Effects that need the original's
-audio analysis, interactive camera controls, settings windows, user image/emoji packs, mods or
-per-song theme data are intentionally absent. In those styles, `auto` scene/time/weather choices
-resolve from the song seed rather than the wall clock, so pausing and seeking always reproduce the
-same picture.
+`cappella` is a source-level native port of upstream Cappella: deterministic chat message
+sequencing, intensity profiles, per-character reveal timing, bubble text metrics, avatar/emoji
+assets, colors, shadows, row spring/tween animations and viewport row selection follow the
+original source. Its built-in avatar and emoji images and notices are in `assets/cappella`.
+The other eight additional styles are still native Rust canvas re-creations of their original
+visual identity and lyric timing and are being reworked style by style. Effects that need the
+original's audio analysis, interactive camera controls, settings windows, user image/emoji packs,
+mods or per-song theme data are intentionally absent. In those styles, `auto` scene/time/weather
+choices resolve from the song seed rather than the wall clock, so pausing and seeking always
+reproduce the same picture.
 
-Per-style redo marks and tuning tables are listed in [`STYLE_TUNING.md`](STYLE_TUNING.md).
+Per-style redo marks, tuning tables and every tuning option are listed in
+[`STYLE_TUNING.md`](STYLE_TUNING.md).
 
 ## Requirements
 

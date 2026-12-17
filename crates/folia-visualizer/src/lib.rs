@@ -147,7 +147,7 @@ pub struct SceneState {
     monet_ink: RefCell<canvas::Cache>,
     monet_draws: Cell<u32>,
     still: styles::still::StillCache,
-    cappella: RefCell<LayoutCache<styles::cappella::BubbleLayout>>,
+    cappella: RefCell<styles::cappella::CappellaState>,
     fume: RefCell<LayoutCache<styles::fume::FumeLayout>>,
     tune: RefCell<styles::tune::TuneCache>,
     hanabi: RefCell<LayoutCache<styles::hanabi::HanabiLayout>>,
