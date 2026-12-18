@@ -1,6 +1,11 @@
 /target/
 /test/target/
 *.local.toml
+config/folia.toml
+config.toml
+ma-token
+token
+*.token
 .env
 .env.*
 *.log
