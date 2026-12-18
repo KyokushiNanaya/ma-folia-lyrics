@@ -403,4 +403,4 @@ audio frame.
 ## Updating this file
 
 When a style's redo finishes, check its box above, update its table row to **Faithful**,
-and update the status paragraph in `README.md`.
+and update the style status list in `README.md`.

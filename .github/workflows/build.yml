@@ -52,7 +52,7 @@ jobs:
              assets/nebbia/COPYING.txt assets/nebbia/ARPHICPL.TXT assets/nebbia/nebbiaRaindrop.LICENSE.txt "$stage/assets/nebbia/"
           cp config/folia.example.toml "$stage/config/"
           cp packaging/folia-lyrics.service "$stage/packaging/"
-          cp LICENSE README.md "$stage/"
+          cp LICENSE README.md USAGE.md STYLE_TUNING.md DEVELOPMENT.md CONTRIBUTING.md CREDITS.md "$stage/"
           tar -czf "$stage.tar.gz" "$stage"
           echo "file=$stage.tar.gz" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
