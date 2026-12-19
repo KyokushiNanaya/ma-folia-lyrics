@@ -24,7 +24,7 @@ See [Music Assistant's lyrics documentation](https://www.music-assistant.io/meta
 `theme` accepts:
 
 - `midnight`: near-black background with near-white ink, for ordinary dark displays.
-- `daylight`: warm off-white background with dark ink and an orange accent, for light displays.
+- `daylight`: pure-white background with dark ink and an orange accent, for light displays.
 - `transparent`: pure black (`#000000`) with pure-white primary and accent ink, for transparent
   or emissive panels where black areas should be optically clear.
 
@@ -178,6 +178,12 @@ The last known animation freezes while disconnected rather than continuing to dr
 - **Out of sync with the room**: first let playback settle; smooth corrections absorb normal
   polling jitter. Then adjust `lyrics_offset_ms`. The display can only follow Music Assistant's
   reported position; a speaker's own DSP/buffering latency is unknowable from the Pi.
+- **Vertical stripes on a transparent LCD with Daylight**: Daylight uses pure white
+  (`#ffffff`), not the original warm off-white (`#f5f5f4`). Transparent LCDs can show their
+  column dithering or inversion as faint vertical stripes when a large area is held at a
+  near-white intermediate level. Pure white drives every column identically and avoids the
+  stripes. A phone camera can still add its own moiré on a bright screen; move the camera
+  slightly to distinguish that from stripes visible to the naked eye.
 - **Performance**: lower `max_fps` to 24 or 30, use `render_scale = 1.0`, and keep
   `antialias = "auto"`. Nebbia, Lumiere, Monet, Hanabi, Sonnet, Tempera, Metaphor, Machi, and
   Diorama do more drawing work than Classic/Still; Tune renders on a small pixel grid.
